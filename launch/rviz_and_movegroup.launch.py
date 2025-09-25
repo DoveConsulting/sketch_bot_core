@@ -91,10 +91,21 @@ def generate_launch_description():
         ],
     )
 
+
+    plot_node= Node(
+        package="sketch_bot_core",
+        executable="plot",
+        output="both",
+        parameters=[
+            moveit_config.to_dict(),
+        ],
+    )
+
     return LaunchDescription([
         db_arg,
         ar_model_arg,
         tf_prefix_arg,
         run_move_group_node,
         rviz_node,
+        plot_node,
     ])

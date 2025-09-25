@@ -1,0 +1,9 @@
+<library path="sketch_bot_core" >
+  <class name="sketch_bot_core/SketchPanel"
+         type="sketch_bot_core::DemoPanel" 
+         base_class_type="rviz_common::Panel">
+    <description>
+      Sketch Robot
+    </description>
+  </class>
+</library>

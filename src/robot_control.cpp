@@ -143,6 +143,11 @@ std::vector<std::vector<double>> RobotControl::getIKSolutions(geometry_msgs::msg
     current_state->copyJointGroupPositions(joint_model_group, start_joints);
 
      std::vector<double> joints = RobotControl::getNearestIKSolution(target_pose, start_joints);
+       if (joints.empty())
+      {
+        return false;
+      }
+
 
 
 
@@ -255,6 +260,11 @@ double RobotControl::getCartesianDistance(
       // std::cout<<i+1 <<" of "<<path.size()<<std::endl;
       // std::cout<<path[i].position.x <<", "<<path[i].position.y<<", "<<path[i].position.z<<std::endl;
       std::vector<double> joints = RobotControl::getNearestIKSolution(path[i], start_joints);
+        if (joints.empty())
+        {
+          return false;
+        }
+
       moveit::core::RobotStatePtr waypoint = std::make_shared<moveit::core::RobotState>(*current_state);
       waypoint->setJointGroupPositions("ar_manipulator", joints);
       waypoints.push_back(waypoint);
@@ -270,7 +280,7 @@ double RobotControl::getCartesianDistance(
     // This step calculates the time intervals, velocities, and accelerations.
     trajectory_processing::TimeOptimalTrajectoryGeneration tottg(0.1, 0.1, 0.01);
 
-    double max_velocity_scaling_factor = 0.5;//0.02;
+    double max_velocity_scaling_factor = 0.035;//0.02;
     if (!tottg.computeTimeStamps(kinematic_trajectory, max_velocity_scaling_factor, 1.0)) {
       RCLCPP_ERROR(node_->get_logger(), "Time parameterization failed.");
       return false;
@@ -437,6 +447,10 @@ std::vector<double> RobotControl::getNearestIKSolution(geometry_msgs::msg::Pose 
 {
   // Get all collision-free IK solutions
   std::vector<std::vector<double>> joint_results = getIKSolutions(goal_pose);
+  if (joint_results.empty())
+  {
+    return {};
+  }
 
   // Find the closest joint configuration to start_joints
   double min_distance = std::numeric_limits<double>::max();

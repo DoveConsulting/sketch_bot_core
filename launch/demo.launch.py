@@ -78,7 +78,8 @@ def generate_launch_description():
         name="rviz2",
         output="log",
         arguments=["-d", rviz_full_config],
-        parameters=[config_dict],
+        # parameters=[config_dict],
+        parameters=[moveit_config.to_dict(),],
     )
 
     # Publish TF
@@ -129,15 +130,16 @@ def generate_launch_description():
         ],
     )
 
-    # gripper_controller_spawner = Node(
-    #     package="controller_manager",
-    #     executable="spawner",
-    #     arguments=[
-    #         "gripper_controller",
-    #         "-c",
-    #         "/controller_manager",
-    #     ],
-    # )
+
+    plot_node= Node(
+        package="sketch_bot_core",
+        executable="plot",
+        output="both",
+        parameters=[
+            moveit_config.to_dict(),
+        ],
+    )
+
 
     return LaunchDescription([
         db_arg,
@@ -149,5 +151,5 @@ def generate_launch_description():
         ros2_control_node,
         joint_state_broadcaster_spawner,
         joint_controller_spawner,
-        # gripper_controller_spawner,
+        plot_node,
     ])

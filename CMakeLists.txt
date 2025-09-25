@@ -10,6 +10,13 @@ find_package(xacro REQUIRED)
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   ament_cmake
   rclcpp
+  class_loader
+  pluginlib
+  rviz2
+  rviz_common
+  rviz_default_plugins
+  rviz_rendering
+  rviz_ogre_vendor
   std_msgs
   geometry_msgs
   trajectory_msgs
@@ -37,27 +44,62 @@ include_directories(
   include ${ament_INCLUDE_DIRS}
 )
 
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+set(CMAKE_AUTOMOC ON)
+
 # Define library source files
 set(${PROJECT_NAME}_SRCS
   src/robot_control.cpp
   src/gcode.cpp
+  src/demo_panel.cpp
 )
 
 # Define header file
 set(${PROJECT_NAME}_HDRS
+  include/${PROJECT_NAME}/demo_panel.h
   include/${PROJECT_NAME}/robot_control.h
   include/${PROJECT_NAME}/gcode.h
 )
 
-## Add library
+
+# Define ui file
+set(${PROJECT_NAME}_UIS
+  ui/form.ui
+)
+
+message(STATUS "Generate header for ui with rviz2_QT_VERSION: ${rviz2_QT_VERSION}")
+qt5_wrap_ui(${PROJECT_NAME}_UIS_H ${${PROJECT_NAME}_UIS})
+foreach(header "${${PROJECT_NAME}_HDRS}")
+  qt5_wrap_cpp(${PROJECT_NAME}_MOCS ${header})
+endforeach()
+
+
+## Add library is needed in order to generate the header file from ui file.
+#add_library(${PROJECT_NAME} SHARED
 add_library(${PROJECT_NAME} SHARED
   ${${PROJECT_NAME}_SRCS}
   ${${PROJECT_NAME}_HDRS}
+  ${${PROJECT_NAME}_UIS_H}
+  ${${PROJECT_NAME}_MOCS}
 )
 
 ament_target_dependencies(${PROJECT_NAME} ${THIS_PACKAGE_INCLUDE_DEPENDS})
 target_include_directories(${PROJECT_NAME} PUBLIC
+  ${Qt5Widgets_INCLUDE_DIRS}
+  ${OGRE_INCLUDE_DIRS}
 )
+
+
+target_link_libraries(${PROJECT_NAME} rviz_common::rviz_common)
+
+target_compile_definitions(${PROJECT_NAME} PUBLIC "PLUGINLIB__DISABLE_BOOST_FUNCTIONS")
+target_compile_definitions(${PROJECT_NAME} PRIVATE "RVIZ_DEFAULT_PLUGINS_BUILDING_LIBRARY")
+
+
+pluginlib_export_plugin_description_file(rviz_common demo_plugin.xml)
+
+
+
 
 install(
   TARGETS ${PROJECT_NAME}
@@ -74,7 +116,7 @@ install(
 )
 
 install(
-  DIRECTORY src launch rviz gcode 
+  DIRECTORY src launch rviz gcode ui
   DESTINATION share/${PROJECT_NAME}
 )
 
