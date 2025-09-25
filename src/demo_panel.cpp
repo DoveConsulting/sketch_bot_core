@@ -58,9 +58,23 @@ void DemoPanel::setGcodeOrigin(bool clicked)
 void DemoPanel::loadGcode(bool clicked)
 {
   (void)clicked;
-  std::string package_share_directory = ament_index_cpp::get_package_share_directory("sketch_bot_core");
-  gcode_file_path_ = package_share_directory + "/gcode/apple.gcode";
-  RCLCPP_INFO_STREAM(nh_->get_logger(), "Loaded "<<gcode_file_path_);
+
+
+    QString filename= QFileDialog::getOpenFileName(this, "Choose File");
+
+
+   if(filename.isEmpty())
+       return;
+
+   gcode_file_path_ = filename.toStdString();
+   RCLCPP_INFO_STREAM(nh_->get_logger(), "Loaded "<<gcode_file_path_);
+
+  //  RCLCPP_INFO_STREAM(nh_->get_logger(), "Loaded "<<gcode_file_path_);
+
+
+  // std::string package_share_directory = ament_index_cpp::get_package_share_directory("sketch_bot_core");
+  // gcode_file_path_ = package_share_directory + "/gcode/apple.gcode";
+  // RCLCPP_INFO_STREAM(nh_->get_logger(), "Loaded "<<gcode_file_path_);
 
 }
 
